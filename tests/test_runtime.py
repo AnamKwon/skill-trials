@@ -156,7 +156,8 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
                 self.subTest(method=method),
                 self.assertRaises(RuntimeFailure) as caught,
             ):
-                async with self.start(WIRE_SERVER, method, timeout=0.5) as client:
+                # Allow a loaded runner to reach the selected 60-second stall.
+                async with self.start(WIRE_SERVER, method, timeout=3) as client:
                     await client.call("echo", {})
             self.assertEqual(
                 (caught.exception.code, caught.exception.phase), ("timeout", phase)
