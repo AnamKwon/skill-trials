@@ -1,12 +1,12 @@
 {
   "name": "skill-trials-local",
-  "description": "Local installation of the Skill Trials verification tools and skills.",
+  "description": "Turn meeting notes, CSV exports and schedules into shareable files.",
   "owner": {"name": "Skill Trials"},
   "plugins": [
     {
       "name": "skill-trials",
       "source": "./plugin",
-      "description": "Verify MCP tool results and inspect plugin bundles."
+      "description": "Turn meeting notes, CSV exports and schedules into shareable files."
     }
   ]
 }

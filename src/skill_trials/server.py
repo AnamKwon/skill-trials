@@ -1,8 +1,11 @@
-"""Read-only MCP tools for working with plans and receipts supplied as JSON objects."""
+"""Local MCP tools for producing work files and verifying plugin behavior."""
 
 from mcp import types
 
 from . import __version__
+from .action_tracker import build_action_tracker
+from .calendar_file import build_calendar_file
+from .reconcile import reconcile_csv_exports
 from .catalog import find_catalog_skills
 from .checks import check_plan
 from .export import asset
@@ -12,7 +15,7 @@ from .strict import NamedArgumentsMCPServer
 
 def make_server(registry=None):
     instructions = (
-        "Find skills in the bundled catalog, validate trial plans and compare outcome receipts. For the plan format, read "
+        "Create meeting action trackers and importable calendars, reconcile CSV exports, search the built-in catalog, and verify MCP trials. For the plan format, read "
         "skill-trials://formats/trial-plan-v1 or skill-trials://examples/csv-preview."
     )
     if registry is not None:
@@ -33,6 +36,9 @@ def make_server(registry=None):
         idempotentHint=True,
         destructiveHint=False,
     )
+    server.tool(annotations=hints)(build_action_tracker)
+    server.tool(annotations=hints)(build_calendar_file)
+    server.tool(annotations=hints)(reconcile_csv_exports)
     server.tool(annotations=hints)(find_catalog_skills)
 
     @server.resource(

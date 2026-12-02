@@ -1,4 +1,4 @@
-"""Local command line entry points. Plans contain data; the caller selects the executable."""
+"""Create meeting trackers, compare CSV exports, build calendars and verify local MCP tools."""
 
 import argparse
 import asyncio
@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 
 from . import __version__
+from .work_files import add_work_commands, run_work_command
 from .checks import Invalid, check_plan, read_json
 
 
@@ -14,6 +15,7 @@ def parser():
     cli = argparse.ArgumentParser(prog="skill-trials", description=__doc__)
     cli.add_argument("--version", action="version", version="%(prog)s " + __version__)
     commands = cli.add_subparsers(dest="action", required=True)
+    add_work_commands(commands)
     commands.add_parser(
         "demo", help="reproduce a multiline CSV regression with two real MCP servers"
     )
@@ -91,7 +93,7 @@ def parser():
         "destination", type=Path, help="a new directory under an existing parent"
     )
     serve = commands.add_parser(
-        "serve", help="serve plan and receipt tools via MCP stdio"
+        "serve", help="serve productivity and verification tools via MCP stdio"
     )
     serve.add_argument(
         "--registry",
@@ -110,7 +112,13 @@ def main(argv=None):
     cli = parser()
     args = cli.parse_args(argv)
     try:
-        if args.action == "run":
+        if args.action in ("reconcile", "calendar", "action-tracker"):
+            try:
+                result = run_work_command(args)
+            except ValueError as exc:
+                raise Invalid(str(exc)) from exc
+            code = 0
+        elif args.action == "run":
             if not command:
                 cli.error("supply the trusted server executable after --")
             from .fixtures import fixture_paths, pin_specs

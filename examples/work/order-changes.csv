@@ -1,0 +1,6 @@
+change,before_line,after_line,key:주문번호,before:금액,before:메모,after:금액,after:메모
+changed,2,2,001,10000,"로비
+수령",10500,"로비
+수령"
+removed,5,,004,7000,취소,,
+added,,5,003,,,12000,신규

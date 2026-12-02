@@ -1,27 +1,34 @@
 # Skill Trials
 
-[한국어](README.ko.md) · [Measured results](docs/evidence.md)
+[한국어](README.ko.md)
 
-A CSV import preview reports success and counts three rows in a two-order file. Reproduce the mistake and verify its fix with one command. Check the returned values, capture an expected error and verify recovery on the same connection. Share a JSON receipt with the case outcomes.
+Give Codex or Claude Code your meeting notes, two order exports, or a confirmed schedule. The plugin creates files you can hand to a teammate.
 
-## Install the public release
+| Ask your assistant | What it produces | Open a finished example |
+|---|---|---|
+| “Turn these notes into an action list. Show who agreed to what and quote the decision.” | A Markdown tracker and CSV. Missing owners and dates stay open. | [Meeting tracker](examples/work/action-list.md) · [CSV](examples/work/action-list.csv) |
+| “Compare yesterday’s and today’s order exports by order ID.” | A discrepancy CSV showing added, removed and changed orders with their before/after values. | [Order changes](examples/work/order-changes.csv) |
+| “Make an importable calendar from these Seoul appointments and the all-day launch.” | An RFC 5545 calendar file with timed and all-day events. | [Calendar file](examples/work/team-calendar.ics) |
 
-In a Python 3.11+ virtual environment, install the release wheel and run a real trial:
+## Install and try an example
+
+In a Python 3.11+ virtual environment:
 
 ```sh
-python -m pip install https://github.com/AnamKwon/skill-trials/releases/download/v0.2.0/skill_trials-0.2.0-py3-none-any.whl
-skill-trials demo
-skill-trials catalog xlsx --min-stars 10001
+python -m pip install https://github.com/AnamKwon/skill-trials/releases/download/v0.3.0/skill_trials-0.3.0-py3-none-any.whl
+skill-trials export ./trial-marketplace
+cd ./trial-marketplace
+skill-trials reconcile examples/work/orders-before.csv examples/work/orders-after.csv --key 주문번호 -o changes.csv
 ```
 
-The demo shows one failing CSV count (3), the corrected count (2), and the newly passing case. The catalog returns dated repository stars and commit-pinned skill links for four selected skills. It works offline after installation. [Release files and checksums](https://github.com/AnamKwon/skill-trials/releases/tag/v0.2.0) · [Apache-2.0 license](https://github.com/AnamKwon/skill-trials/blob/v0.2.0/LICENSE)
+This creates a new CSV with three discrepancies from the bundled order exports. You can replace the paths and the key column with your own. [Release downloads and checksums](https://github.com/AnamKwon/skill-trials/releases/tag/v0.3.0)
 
 ## Connect your host
 
 After installing the wheel, make its `skill-trials` command available on the host’s PATH. For Codex, add the tagged marketplace:
 
 ```sh
-codex plugin marketplace add https://github.com/AnamKwon/skill-trials.git --ref v0.2.0
+codex plugin marketplace add https://github.com/AnamKwon/skill-trials.git --ref v0.3.0
 codex plugin add skill-trials@skill-trials-local
 ```
 
@@ -32,7 +39,24 @@ claude plugin marketplace add https://github.com/AnamKwon/skill-trials.git
 claude plugin install skill-trials@skill-trials-local
 ```
 
-## Try it locally
+## Create files from the command line
+
+From the exported marketplace or source checkout:
+
+```sh
+skill-trials action-tracker examples/work/meeting.md examples/work/actions.json --language ko --format markdown -o tasks.md
+skill-trials action-tracker examples/work/meeting.md examples/work/actions.json --language ko --format csv -o tasks.csv
+skill-trials calendar examples/work/schedule.json -o launch.ics
+```
+
+The meeting skill reads the notes and extracts the actions. The CLI accepts the extracted JSON, checks the quotations against the notes and writes a new file. The calendar skill resolves times with you when needed. Import the resulting ICS into your calendar app.
+
+To use the three tools in another MCP client, configure a local stdio server with command `skill-trials` and argument `serve`. The tool names are `build_action_tracker`, `reconcile_csv_exports` and `build_calendar_file`.
+
+<details>
+<summary>Developer tools for testing MCP servers, hooks and plugin installations</summary>
+
+## Run the verification examples
 
 You need Python 3.11+ and a shell. From this directory:
 
@@ -50,7 +74,7 @@ The demo sends a quoted multiline field to two real MCP server processes. It cap
 If you received a wheel, activate your virtual environment in the directory containing the wheel and run:
 
 ```sh
-python -m pip install ./skill_trials-0.2.0-py3-none-any.whl
+python -m pip install ./skill_trials-0.3.0-py3-none-any.whl
 skill-trials export ./trial-marketplace
 cd ./trial-marketplace
 skill-trials run examples/agent-session.json -- skill-trials serve --registry "$PWD/examples/registry.json"
@@ -86,7 +110,7 @@ To check which release script you launch, use a SHA-256 obtained from that relea
 
 ## Codex plugin
 
-The wheel includes all four skills, the host manifests and the sample plans. From any directory with the installed console command, run `skill-trials export ./trial-marketplace` to extract them. Choose a new directory. Use `./trial-marketplace` as the marketplace path when installing from that export.
+The wheel includes all seven skills, the host manifests and the sample plans. From any directory with the installed console command, run `skill-trials export ./trial-marketplace` to extract them. Choose a new directory. Use `./trial-marketplace` as the marketplace path when installing from that export.
 
 Keep the installed `skill-trials` executable on the Codex host's PATH. From this checkout, add its local marketplace and install the plugin:
 
@@ -95,7 +119,7 @@ codex plugin marketplace add .
 codex plugin add skill-trials@skill-trials-local
 ```
 
-The [verify-mcp-result](plugin/skills/verify-mcp-result/SKILL.md) and [check-plugin-portability](plugin/skills/check-plugin-portability/SKILL.md) skills cover result verification and distribution checks. The plugin exposes `find_catalog_skills`, `inspect_trial_plan` and `compare_trial_receipts` over stdio. Ask your host to find a spreadsheet review skill, validate a trial plan, or compare two receipts. You can also configure any compatible MCP host to launch `skill-trials serve`.
+The [verify-mcp-result](plugin/skills/verify-mcp-result/SKILL.md) and [check-plugin-portability](plugin/skills/check-plugin-portability/SKILL.md) skills cover result verification and distribution checks. Alongside the three productivity tools, the plugin exposes `find_catalog_skills`, `inspect_trial_plan` and `compare_trial_receipts` over stdio. You can also configure any compatible MCP host to launch `skill-trials serve`.
 
 ## Inspect a bundle
 
@@ -130,11 +154,11 @@ claude plugin install skill-trials@skill-trials-local
 claude mcp list
 ```
 
-The plugin provides four skills and three default MCP tools. Use `find_catalog_skills` to search the bundled snapshot by task and minimum repository stars. Confirm the server is connected in the host where you will use them. To identify a candidate for your own work, ask the host to find a heavily starred skill for a specific task, check its source and try it on an example. The [skill discovery and evaluation guide](plugin/skills/evaluate-popular-skill/SKILL.md) uses the host's web tools or a connected catalog.
+The plugin provides seven skills and six default MCP tools. Use `find_catalog_skills` to search the bundled snapshot by task and minimum repository stars. Confirm the server is connected in the host where you will use them. To identify a candidate for your own work, ask the host to find a heavily starred skill for a specific task, check its source and try it on an example. The [skill discovery and evaluation guide](plugin/skills/evaluate-popular-skill/SKILL.md) uses the host's web tools or a connected catalog.
 
 ## Try a workbook from a document skill
 
-Install the optional reader with `python -m pip install '.[workbook]'` from source or `python -m pip install './skill_trials-0.2.0-py3-none-any.whl[workbook]'` from the directory containing the wheel. Run these from the exported marketplace or source project:
+Install the optional reader with `python -m pip install '.[workbook]'` from source or `python -m pip install './skill_trials-0.3.0-py3-none-any.whl[workbook]'` from the directory containing the wheel. Run these from the exported marketplace or source project:
 
 ```sh
 skill-trials run examples/workbook-plan.json -- python examples/workbook_server.py examples/tickets-no-cache.xlsx
@@ -161,7 +185,7 @@ The same registry exposes `run_registered_hook` with `{"label":"review"}`. This 
 skill-trials run examples/agent-session.json -- skill-trials serve --registry examples/registry.json
 ```
 
-Only the host specifies a command, working directory and plan. Relative registry paths resolve from the registry file. A changed plan requires review and a server restart before it can execute. Each server process runs one registered trial at a time. A selected target may perform the real target's side effects. The default plugin starts without a registry and exposes the two JSON tools.
+Only the host specifies a command, working directory and plan. Relative registry paths resolve from the registry file. A changed plan requires review and a server restart before it can execute. Each server process runs one registered trial at a time. A selected target may perform the real target's side effects. The default plugin starts without a registry and exposes six tools.
 
 To register a hook, put the plan and a self-contained script under the registry directory. Set `hooks` to a label map such as `{"stop":{"plan":"stop-plan.json","script":"hooks/stop.sh","interpreter":"bash"}}`. The default interpreter is the host's Python. The server freezes the plan and script at startup and checks both before replay. It runs a temporary copy of the script, so a hook that reads adjacent package files needs its full checkout and the local `hook` command. Registered scripts run with normal local process permissions.
 
@@ -190,3 +214,5 @@ If two hosts share the same stateful target on one POSIX machine, the registry c
 ## Running hooks in Linux containers
 
 When hooks spawn child processes in a container, use an init that reaps orphaned processes. Add `--init` to `docker run` or set `init: true` on the Compose service. In a Linux arm64 trial with a non-reaping Python process as PID 1, two zombie entries remained after a hook timeout and cancellation. The same cleanup checks passed with Docker's init.
+
+</details>

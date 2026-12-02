@@ -1,15 +1,15 @@
 {
   "name": "skill-trials",
-  "version": "0.2.0",
-  "description": "Verify actual MCP tool results and inspect plugin bundles before sharing.",
+  "version": "0.3.0",
+  "description": "Turn meeting notes, CSV exports and schedules into shareable files.",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Skill Trials",
-    "shortDescription": "Test MCP results and check portable plugin bundles",
+    "shortDescription": "Create action trackers, CSV comparisons and calendars",
     "category": "Productivity",
     "defaultPrompt": [
-      "Verify this MCP tool on a real task and give me a repeatable trial."
+      "Turn these meeting notes into an action tracker with owners, due dates and supporting quotes."
     ],
     "logo": "./assets/icon.svg",
     "composerIcon": "./assets/icon.svg"

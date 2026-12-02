@@ -1,9 +1,9 @@
 {
   "name": "skill-trials",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "Apache-2.0",
   "homepage": "https://github.com/AnamKwon/skill-trials",
   "repository": "https://github.com/AnamKwon/skill-trials",
   "author": {"name": "Skill Trials"},
-  "description": "Verify MCP tool results and inspect plugin bundles."
+  "description": "Turn meeting notes, CSV exports and schedules into shareable files."
 }

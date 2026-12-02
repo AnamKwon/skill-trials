@@ -1,25 +1,34 @@
 # Skill Trials
 
-MCP 도구가 성공을 반환해도 결과가 틀릴 수 있습니다. Skill Trials는 실제 서버에 같은 입력을 보내고, 기대한 값과 오류 복구를 확인해 JSON으로 기록합니다. 플러그인의 배포 경로, 호스트 PATH, 이벤트 훅이 남긴 파일도 점검할 수 있습니다.
+[English](README.md)
 
-## 공개판 설치
+회의 메모, 주문 내역, 확정된 일정을 Codex나 Claude Code에 건네면 팀에 공유하거나 앱에 가져올 파일을 만들어 줍니다.
 
-Python 3.11 이상 가상환경에서 다음 세 줄을 실행하세요.
+| 이렇게 요청하세요 | 받는 파일 | 완성 예시 |
+|---|---|---|
+| “이 회의록으로 할 일 표를 만들어 줘. 담당자와 기한 옆에 근거 발언도 붙여 줘.” | Markdown과 CSV. 정하지 않은 담당자·기한은 미정으로 남깁니다. | [회의 할 일 표](examples/work/action-list.md) · [CSV](examples/work/action-list.csv) |
+| “어제와 오늘의 주문 내역을 주문번호 기준으로 비교해서 달라진 행만 뽑아 줘.” | 추가·삭제·변경된 주문과 전후 값이 담긴 CSV | [주문 변경 내역](examples/work/order-changes.csv) |
+| “서울 시간으로 잡힌 회의와 종일 출시 일정을 캘린더에 넣을 파일로 만들어 줘.” | 캘린더 앱에서 가져올 수 있는 ICS 파일 | [팀 캘린더](examples/work/team-calendar.ics) |
+
+## 설치하고 첫 파일 만들기
+
+Python 3.11 이상 가상환경에서 실행하세요.
 
 ```sh
-python -m pip install https://github.com/AnamKwon/skill-trials/releases/download/v0.2.0/skill_trials-0.2.0-py3-none-any.whl
-skill-trials demo
-skill-trials catalog xlsx --min-stars 10001
+python -m pip install https://github.com/AnamKwon/skill-trials/releases/download/v0.3.0/skill_trials-0.3.0-py3-none-any.whl
+skill-trials export ./trial-marketplace
+cd ./trial-marketplace
+skill-trials reconcile examples/work/orders-before.csv examples/work/orders-after.csv --key 주문번호 -o changes.csv
 ```
 
-데모에서는 주문 2건을 3건으로 센 서버를 찾아내고 수정 뒤 통과한 사례를 확인합니다. 마지막 명령은 배포본에 담긴 스킬 4개에서 스프레드시트 스킬을 찾아 저장소 스타의 조회일과 고정 커밋 링크를 반환합니다. 설치한 뒤에는 오프라인에서도 쓸 수 있습니다. LLM에서는 `find_catalog_skills`를 호출하면 됩니다. [릴리스와 체크섬](https://github.com/AnamKwon/skill-trials/releases/tag/v0.2.0) · [Apache-2.0 라이선스](https://github.com/AnamKwon/skill-trials/blob/v0.2.0/LICENSE)
+예제에서는 주문 3건의 차이가 `changes.csv`에 저장됩니다. 실제로 쓸 때는 두 CSV 경로와 키 열 이름을 바꾸세요. [릴리스 파일과 체크섬](https://github.com/AnamKwon/skill-trials/releases/tag/v0.3.0)
 
 ## 호스트에 연결
 
 wheel 설치 후 호스트의 PATH에서 `skill-trials` 명령을 찾을 수 있게 하세요. Codex에서는 공개 태그를 지정해 설치합니다.
 
 ```sh
-codex plugin marketplace add https://github.com/AnamKwon/skill-trials.git --ref v0.2.0
+codex plugin marketplace add https://github.com/AnamKwon/skill-trials.git --ref v0.3.0
 codex plugin add skill-trials@skill-trials-local
 ```
 
@@ -30,7 +39,24 @@ claude plugin marketplace add https://github.com/AnamKwon/skill-trials.git
 claude plugin install skill-trials@skill-trials-local
 ```
 
-## 바로 실행
+## 명령줄에서 파일 만들기
+
+내보낸 마켓플레이스 또는 소스 디렉터리에서 실행합니다.
+
+```sh
+skill-trials action-tracker examples/work/meeting.md examples/work/actions.json --language ko --format markdown -o tasks.md
+skill-trials action-tracker examples/work/meeting.md examples/work/actions.json --language ko --format csv -o tasks.csv
+skill-trials calendar examples/work/schedule.json -o launch.ics
+```
+
+회의 스킬은 원문을 읽고 후속 업무를 추출합니다. CLI는 추출된 JSON을 입력받아 근거 인용이 원문에 있는지 확인하고 새 파일에 저장합니다. 일정 스킬은 필요한 시간대를 확인해 ICS 파일을 만들며 가져오기는 사용자가 선택합니다.
+
+다른 MCP 클라이언트에서도 로컬 stdio 서버 명령을 `skill-trials`, 인수를 `serve`로 지정하면 됩니다. 회의록은 `build_action_tracker`, 주문 비교는 `reconcile_csv_exports`, 캘린더 생성은 `build_calendar_file`을 사용합니다.
+
+<details>
+<summary>MCP 서버·훅·플러그인 설치를 검증하는 개발 도구</summary>
+
+## 검증 예제 실행
 
 Python 3.11 이상이 필요합니다. 아래 예시는 Python 3.12와 POSIX 셸 기준입니다. 먼저 가상환경을 만드세요.
 
@@ -42,7 +68,7 @@ python3.12 -m venv .venv
 **wheel 파일을 받았다면** 해당 파일이 있는 디렉터리에서 설치한 뒤 예제를 꺼내세요.
 
 ```sh
-python -m pip install ./skill_trials-0.2.0-py3-none-any.whl
+python -m pip install ./skill_trials-0.3.0-py3-none-any.whl
 skill-trials export ./trial-marketplace
 cd ./trial-marketplace
 ```
@@ -81,7 +107,7 @@ skill-trials run examples/plan.json -- skill-trials serve
 
 별 1만 개 초과가 조건이라면 `{"pointer":"/stars","range":{"min":10001}}`로 검사할 수 있습니다. 이미지 품질 점수가 0.95 이상이어야 한다면 `{"pointer":"/overall/silhouette_iou","range":{"min":0.95,"max":1}}`을 씁니다. 경곗값은 포함됩니다. 주문 수처럼 정확한 값이 정해진 조건에는 `equals`를 사용합니다.
 
-## 인기 스킬을 찾아 점검하기
+## 기존 스킬을 평가하는 보조 도구
 
 [인기 스킬 평가 스킬](plugin/skills/evaluate-popular-skill/SKILL.md)은 호스트의 웹 검색 또는 연결된 카탈로그로 후보를 찾고, 고정된 커밋의 문서와 실제 과제 결과를 확인합니다. 예를 들어 “별 1만 개를 넘긴 저장소에서 한국어 CSV의 줄 번호 오류를 검수할 스킬을 찾아, 짧은 예제로 확인해 줘”라고 요청하세요.
 
@@ -95,7 +121,7 @@ skill-trials run examples/popular-skill.json --named-arguments -- practical-chec
 
 ## Excel 수식과 저장된 합계 확인
 
-별도 Excel 예제를 쓰려면 패키지 설치 단계에서 소스는 `python -m pip install '.[workbook]'`, wheel은 `python -m pip install './skill_trials-0.2.0-py3-none-any.whl[workbook]'`로 선택 의존성을 설치하세요. `examples`가 있는 디렉터리에서 같은 계획으로 두 파일을 비교할 수 있습니다.
+별도 Excel 예제를 쓰려면 패키지 설치 단계에서 소스는 `python -m pip install '.[workbook]'`, wheel은 `python -m pip install './skill_trials-0.3.0-py3-none-any.whl[workbook]'`로 선택 의존성을 설치하세요. `examples`가 있는 디렉터리에서 같은 계획으로 두 파일을 비교할 수 있습니다.
 
 ```sh
 skill-trials run examples/workbook-plan.json -- python examples/workbook_server.py examples/tickets-no-cache.xlsx
@@ -125,3 +151,5 @@ Codex와 Claude Code가 같은 컴퓨터에서 상태를 쓰는 작업을 공유
 ## Linux 컨테이너에서 훅 실행하기
 
 컨테이너에서 자식 프로세스를 만드는 훅을 실행한다면 종료된 고아 프로세스를 회수하는 init을 함께 사용하세요. Docker에서는 `docker run`에 `--init`을 추가하고, Compose에서는 해당 서비스에 `init: true`를 설정합니다. Linux arm64 실험에서 회수 기능이 없는 Python이 PID 1일 때 훅 시간 초과와 취소 후 좀비 프로세스 두 개가 남았습니다. 같은 입력에 Docker init을 사용하자 정리 검사까지 통과했습니다.
+
+</details>

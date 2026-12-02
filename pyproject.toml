@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "skill-trials"
 dynamic = ["version"]
-description = "Replay observable MCP tool tasks and check plugin bundle portability."
+description = "Create action trackers, calendar files and CSV comparisons with Codex, Claude Code or MCP."
 requires-python = ">=3.11"
-dependencies = ["mcp==2.0.0"]
+dependencies = ["mcp==2.0.0", "pydantic>=2,<3"]
 readme = "README.md"
 license = {file = "LICENSE"}
 
@@ -43,3 +43,7 @@ where = ["src"]
 "share/skill-trials/plugin/.claude-plugin" = ["plugin/.claude-plugin/plugin.json"]
 "share/skill-trials/plugin/assets" = ["plugin/assets/icon.svg"]
 "share/skill-trials/schema" = ["schema/plan-v1.json"]
+"share/skill-trials/plugin/skills/reconcile-csv-exports" = ["plugin/skills/reconcile-csv-exports/SKILL.md"]
+"share/skill-trials/plugin/skills/schedule-to-calendar" = ["plugin/skills/schedule-to-calendar/SKILL.md"]
+"share/skill-trials/plugin/skills/meeting-action-tracker" = ["plugin/skills/meeting-action-tracker/SKILL.md"]
+"share/skill-trials/examples/work" = ["examples/work/orders-before.csv", "examples/work/orders-after.csv", "examples/work/meeting.md", "examples/work/actions.json", "examples/work/schedule.json", "examples/work/action-list.md", "examples/work/action-list.csv", "examples/work/order-changes.csv", "examples/work/team-calendar.ics"]

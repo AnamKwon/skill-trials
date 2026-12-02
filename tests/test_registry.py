@@ -48,7 +48,8 @@ class RegistryTests(unittest.IsolatedAsyncioTestCase):
             catalog = await make_server(target).list_tools()
             self.assertEqual(
                 {t.name for t in catalog},
-                {"compare_trial_receipts", "find_catalog_skills", "inspect_trial_plan"} | expected,
+                {"build_action_tracker", "build_calendar_file", "reconcile_csv_exports",
+                 "compare_trial_receipts", "find_catalog_skills", "inspect_trial_plan"} | expected,
             )
             self.assertTrue(
                 all(t.input_schema["additionalProperties"] is False for t in catalog)

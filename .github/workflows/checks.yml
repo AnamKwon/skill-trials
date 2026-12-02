@@ -27,6 +27,13 @@ jobs:
           cd "$RUNNER_TEMP"
           skill-trials export marketplace
           skill-trials inspect marketplace/plugin
+          work=marketplace/examples/work
+          skill-trials reconcile "$work/orders-before.csv" "$work/orders-after.csv" --key 주문번호 -o changes.csv
+          cmp changes.csv "$work/order-changes.csv"
+          skill-trials action-tracker "$work/meeting.md" "$work/actions.json" --language ko -o actions.md
+          cmp actions.md "$work/action-list.md"
+          skill-trials calendar "$work/schedule.json" -o team.ics
+          grep -q DTSTART:20270212T010000Z team.ics
           skill-trials catalog 엑셀 --min-stars 10001 > catalog.json
           python -c 'import json; rows=json.load(open("catalog.json"))["matches"]; assert [row["name"] for row in rows] == ["xlsx"]'
           skill-trials run marketplace/examples/plan.json -- skill-trials serve
