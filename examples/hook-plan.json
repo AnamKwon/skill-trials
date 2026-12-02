@@ -1,0 +1,9 @@
+{
+  "version":1,
+  "files":{"pending.txt":"Release checklist\n"},
+  "events":[
+    {"id":"review-pending","input":{"approved":"false"},"expect":{"exit":0,"checks":[{"pointer":"/decision","equals":"block"}],"files":{"pending.txt":"present","reviewed.txt":"absent"}}},
+    {"id":"review-approved","input":{"approved":true},"expect":{"exit":0,"checks":[{"pointer":"/state","equals":"filed"}],"files":{"pending.txt":"absent","reviewed.txt":"present"}}},
+    {"id":"repeat-approval","input":{"approved":true},"expect":{"exit":0,"checks":[{"pointer":"/state","equals":"already-filed"}],"files":{"pending.txt":"absent","reviewed.txt":"present"}}}
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Skill Trials plan version 1",
+  "description": "Ordered tool calls on one local MCP connection. Case IDs must also be unique across the plan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "cases"],
+  "properties": {
+    "version": {"const": 1, "type": "integer"},
+    "cases": {"type": "array", "minItems": 1, "maxItems": 100, "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "case": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "tool", "arguments", "expect"],
+      "properties": {
+        "id": {"type":"string","minLength":1,"maxLength":80,"pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"},
+        "tool":{"type":"string","minLength":1,"maxLength":128,"pattern":"^[A-Za-z0-9_.-]+$"},
+        "arguments":{"type":"object"},
+        "expect":{"oneOf":[{"$ref":"#/$defs/toolReply"},{"$ref":"#/$defs/rpcError"}]}
+      }
+    },
+    "check": {
+      "type":"object","additionalProperties":false,"required":["pointer"],
+      "oneOf":[{"required":["equals"]},{"required":["range"]}],
+      "properties":{
+        "pointer":{"type":"string","maxLength":2048,"description":"RFC 6901 JSON Pointer, with the empty string selecting the whole result. For a row count use /rows."},
+        "equals":{"description":"Exact expected JSON value at the pointer."},
+        "range":{
+          "type":"object","additionalProperties":false,"minProperties":1,
+          "description":"Inclusive finite JSON number bounds. Runtime validation also requires min <= max when both are supplied.",
+          "properties":{"min":{"type":"number"},"max":{"type":"number"}}
+        }
+      }
+    },
+    "toolReply":{
+      "type":"object","additionalProperties":false,"required":["is_error","checks"],
+      "properties":{"is_error":{"type":"boolean"},"checks":{"type":"array","maxItems":64,"items":{"$ref":"#/$defs/check"}}},
+      "if":{"properties":{"is_error":{"const":false}}},
+      "then":{"properties":{"checks":{"minItems":1}}}
+    },
+    "rpcError":{
+      "type":"object","additionalProperties":false,"required":["rpc_error"],
+      "properties":{"rpc_error":{"enum":[-32601,-32602,-32603]}}
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "cases": [
+    {"id":"reject-empty","tool":"inspect_trial_plan","arguments":{"plan":{"version":1,"cases":[]}},"expect":{"is_error":true,"checks":[]}},
+    {"id":"count-checks","tool":"inspect_trial_plan","arguments":{"plan":{"version":1,"cases":[{"id":"two-records","tool":"count_records","arguments":{"text":"a\nb"},"expect":{"is_error":false,"checks":[{"pointer":"/count","equals":2}]}}]}},"expect":{"is_error":false,"checks":[{"pointer":"/cases","equals":1},{"pointer":"/tools/0","equals":"count_records"},{"pointer":"/value_checks","equals":1},{"pointer":"/expected_errors","equals":0}]}}
+  ]
+}

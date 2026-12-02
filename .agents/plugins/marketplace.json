@@ -1,0 +1,5 @@
+{
+  "name":"skill-trials-local",
+  "interface":{"displayName":"Skill Trials"},
+  "plugins":[{"name":"skill-trials","source":{"source":"local","path":"./plugin"},"category":"Productivity","policy":{"installation":"AVAILABLE"}}]
+}

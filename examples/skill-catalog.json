@@ -1,0 +1,68 @@
+{
+  "scope": "Curated snapshot of four public SKILL.md files. Stars are GitHub repository counts on the observation date.",
+  "stars_checked_on": "2026-12-02",
+  "skills": [
+    {
+      "name": "tdd",
+      "repository": "mattpocock/skills",
+      "stars": 337164,
+      "stars_source": "https://api.github.com/repos/mattpocock/skills",
+      "revision": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "source_url": "https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/engineering/tdd/SKILL.md",
+      "topics": [
+        "test-driven development",
+        "red green refactor",
+        "테스트 주도 개발",
+        "회귀 테스트"
+      ]
+    },
+    {
+      "name": "xlsx",
+      "repository": "anthropics/skills",
+      "stars": 203255,
+      "stars_source": "https://api.github.com/repos/anthropics/skills",
+      "revision": "6e83444ffacecd38b93d1be8381967de84a427f6",
+      "source_url": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/xlsx/SKILL.md",
+      "topics": [
+        "Excel",
+        "spreadsheet",
+        "workbook",
+        "formula",
+        "엑셀",
+        "스프레드시트",
+        "통합 문서",
+        "수식"
+      ]
+    },
+    {
+      "name": "code-review-and-quality",
+      "repository": "addyosmani/agent-skills",
+      "stars": 121858,
+      "stars_source": "https://api.github.com/repos/addyosmani/agent-skills",
+      "revision": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "source_url": "https://github.com/addyosmani/agent-skills/blob/e997ac5b9a74eab332d5e9793bb38a38c8cfdd74/skills/code-review-and-quality/SKILL.md",
+      "topics": [
+        "code review",
+        "quality",
+        "pull request",
+        "코드 리뷰",
+        "품질"
+      ]
+    },
+    {
+      "name": "claude-md-improver",
+      "repository": "anthropics/claude-plugins-official",
+      "stars": 48914,
+      "stars_source": "https://api.github.com/repos/anthropics/claude-plugins-official",
+      "revision": "6a2c7ba960b7d37968f4ed4ea58487ce9989b4dc",
+      "source_url": "https://github.com/anthropics/claude-plugins-official/blob/6a2c7ba960b7d37968f4ed4ea58487ce9989b4dc/plugins/claude-md-management/skills/claude-md-improver/SKILL.md",
+      "topics": [
+        "CLAUDE.md",
+        "project instructions",
+        "documentation",
+        "프로젝트 지침",
+        "문서 관리"
+      ]
+    }
+  ]
+}

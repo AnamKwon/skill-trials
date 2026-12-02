@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "find-skill",
+      "tool": "find_popular_skills",
+      "arguments": {"query": "obra/superpowers verification-before-completion", "min_stars": 10001},
+      "expect": {"is_error": false, "checks": [
+        {"pointer": "/matches/0/skill_id", "equals": "obra/superpowers/skills/verification-before-completion/SKILL.md"},
+        {"pointer": "/matches/0/stars", "range": {"min": 10001}},
+        {"pointer": "/matches/0/stars_source", "equals": "https://api.github.com/repos/obra/superpowers"}
+      ]}
+    },
+    {
+      "id": "inspect-skill",
+      "tool": "inspect_agent_skill",
+      "arguments": {"skill_id": "obra/superpowers/skills/verification-before-completion/SKILL.md"},
+      "expect": {"is_error": false, "checks": [
+        {"pointer": "/inspection/declarations/name", "equals": "verification-before-completion"},
+        {"pointer": "/inspection/status", "equals": "reviewed"},
+        {"pointer": "/repository", "equals": "obra/superpowers"},
+        {"pointer": "/stars", "range": {"min": 10001}}
+      ]}
+    }
+  ]
+}

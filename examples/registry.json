@@ -1,0 +1,6 @@
+{
+  "version":1,
+  "bundles":{"release":"../plugin"},
+  "trials":{"sample":{"plan":"plan.json","command":["skill-trials","serve"],"named_arguments":true}},
+  "hooks":{"review":{"plan":"hook-plan.json","script":"review_hook.py"}}
+}

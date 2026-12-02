@@ -1,0 +1,17 @@
+{
+  "name": "skill-trials",
+  "version": "0.2.0",
+  "description": "Verify actual MCP tool results and inspect plugin bundles before sharing.",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Skill Trials",
+    "shortDescription": "Test MCP results and check portable plugin bundles",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "Verify this MCP tool on a real task and give me a repeatable trial."
+    ],
+    "logo": "./assets/icon.svg",
+    "composerIcon": "./assets/icon.svg"
+  }
+}

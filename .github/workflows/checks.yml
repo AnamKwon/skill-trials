@@ -1,0 +1,43 @@
+name: Skill Trials checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  installed-package:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build and install the wheel
+        run: |
+          python -m pip wheel --no-deps . -w dist
+          python -m pip install dist/*.whl
+          python -m pip check
+      - name: Run regression suite
+        run: python -m unittest discover -s tests -v
+      - name: Test the installed marketplace outside the source folder
+        run: |
+          cd "$RUNNER_TEMP"
+          skill-trials export marketplace
+          skill-trials inspect marketplace/plugin
+          skill-trials catalog 엑셀 --min-stars 10001 > catalog.json
+          python -c 'import json; rows=json.load(open("catalog.json"))["matches"]; assert [row["name"] for row in rows] == ["xlsx"]'
+          skill-trials run marketplace/examples/plan.json -- skill-trials serve
+          skill-trials run marketplace/examples/agent-session.json -- skill-trials serve --registry marketplace/examples/registry.json
+          skill-trials hook marketplace/examples/hook-plan.json -- python "$PWD/marketplace/examples/review_hook.py"
+      - name: Check the optional workbook reader from the exported examples
+        run: |
+          for wheel in dist/*.whl; do python -m pip install "${wheel}[workbook]"; done
+          cd "$RUNNER_TEMP/marketplace"
+          skill-trials run examples/workbook-plan.json -- python examples/workbook_server.py examples/tickets-with-cache.xlsx
+          status=0
+          skill-trials run examples/workbook-plan.json -- python examples/workbook_server.py examples/tickets-no-cache.xlsx > missing-cache.json || status=$?
+          test "$status" -eq 1
+          python -c 'import json; rows=json.load(open("missing-cache.json"))["cases"]; assert [(r["id"],r["status"]) for r in rows] == [("reject-invalid-address","pass"),("verify-ticket-total","fail")]'

@@ -1,0 +1,9 @@
+{
+  "version":1,
+  "cases":[
+    {"id":"unknown-trial","tool":"run_registered_trial","arguments":{"label":"missing"},"expect":{"is_error":true,"checks":[]}},
+    {"id":"check-release","tool":"inspect_registered_bundle","arguments":{"label":"release"},"expect":{"is_error":false,"checks":[{"pointer":"/status","equals":"pass"}]}},
+    {"id":"replay-sample","tool":"run_registered_trial","arguments":{"label":"sample"},"expect":{"is_error":false,"checks":[{"pointer":"/status","equals":"pass"},{"pointer":"/cases/0/is_error","equals":true},{"pointer":"/cases/1/status","equals":"pass"}]}},
+    {"id":"replay-review-hook","tool":"run_registered_hook","arguments":{"label":"review"},"expect":{"is_error":false,"checks":[{"pointer":"/status","equals":"pass"},{"pointer":"/format","equals":"skill-trials/hook-receipt-v1"},{"pointer":"/events/2/id","equals":"repeat-approval"},{"pointer":"/events/2/status","equals":"pass"}]}}
+  ]
+}

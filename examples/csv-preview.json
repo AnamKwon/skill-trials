@@ -1,0 +1,7 @@
+{
+  "version":1,
+  "cases":[
+    {"id":"reject-short-row","tool":"preview_csv","arguments":{"text":"id,note\nA\n"},"expect":{"is_error":true,"checks":[]}},
+    {"id":"multiline-import","tool":"preview_csv","arguments":{"text":"id,note\nA,\"서울\n도착\"\nB,대기\n"},"expect":{"is_error":false,"checks":[{"pointer":"/rows","equals":2},{"pointer":"/ids","equals":["A","B"]}]}}
+  ]
+}
